@@ -14,8 +14,9 @@ import (
 type Proxies map[string]Proxy
 
 type Proxy struct {
-	Name string `json:"name" yaml:"name"`
-	Spec string `json:"spec" yaml:"spec"`
+	Name     string `json:"name" yaml:"name"`
+	Spec     string `json:"spec" yaml:"spec"`
+	NoPrefix bool   `json:"no-prefix" yaml:"no-prefix"`
 
 	doc libopenapi.Document
 }
@@ -95,6 +96,7 @@ func (pop ProxyOperation) WithReloadedDoc(doc libopenapi.Document) ProxyOperatio
 	if pop.Proxy != nil {
 		npop.Name = pop.Name
 		npop.Spec = pop.Spec
+		npop.NoPrefix = pop.NoPrefix
 	}
 	return npop
 }

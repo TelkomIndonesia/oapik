@@ -150,19 +150,20 @@ func (pe *ProxyExtension) pruneAndPrefixUpstream(ctx context.Context) (err error
 
 	for doc, uopPopMap := range upstreams {
 		docv3, _ := doc.BuildV3Model()
-		prefix := util.MapFirstEntry(util.MapFirstEntry(uopPopMap).Value).Key.GetName() + "-"
-		prefix = codegen.ToCamelCaseWithInitialisms(prefix)
-		prefixer := appendPrefix(prefix)
+
+		prefix := ""
+		prefixer := func(s string) string { return s }
+		if pop := util.MapFirstEntry(util.MapFirstEntry(uopPopMap).Value).Key; !pop.Proxy.NoPrefix {
+			prefix = pop.GetName() + "-"
+			prefix = codegen.ToCamelCaseWithInitialisms(prefix)
+			prefixer = appendPrefix(prefix)
+		}
 
 		// add prefix to operation id
 		opmap := map[*v3.Operation]struct{}{}
 		for uop := range uopPopMap {
 			opmap[uop] = struct{}{}
-			opID := uop.OperationId
-			if opID != "" {
-				opID = strings.ToUpper(opID[:1]) + opID[1:]
-			}
-			uop.OperationId = prefix + opID
+			uop.OperationId = prefixer(uop.OperationId)
 		}
 
 		// delete unused operations and path items
