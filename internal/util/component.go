@@ -56,14 +56,6 @@ func (c Components) copyComponents(docv3 *libopenapi.DocumentModel[v3.Document],
 	indexes := append(docv3.Index.GetRolodex().GetIndexes(), docv3.Index)
 	for _, idx := range indexes {
 		for _, ref := range idx.GetRawReferencesSequenced() {
-			if low.IsCircular(ref.Node, ref.Index) {
-				if idx.GetLogger() != nil {
-					idx.GetLogger().Warn("skipping circular reference",
-						"ref", ref.FullDefinition)
-				}
-				continue
-			}
-
 			exist, err := c.copyComponentNode(ref, renamer)
 			if err != nil {
 				return fmt.Errorf("fail to locate component: %w", err)
