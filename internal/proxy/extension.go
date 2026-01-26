@@ -151,10 +151,9 @@ func (pe *ProxyExtension) pruneAndPrefixUpstream(ctx context.Context) (err error
 	for doc, uopPopMap := range upstreams {
 		docv3, _ := doc.BuildV3Model()
 
-		prefix := ""
 		prefixer := func(s string) string { return s }
 		if pop := util.MapFirstEntry(util.MapFirstEntry(uopPopMap).Value).Key; !pop.Proxy.NoPrefix {
-			prefix = pop.GetName() + "-"
+			prefix := pop.GetName() + "-"
 			prefix = codegen.ToCamelCaseWithInitialisms(prefix)
 			prefixer = appendPrefix(prefix)
 		}
