@@ -1,7 +1,6 @@
 package bundle
 
 import (
-	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -37,9 +36,9 @@ func File(path string) (bytes []byte, err error) {
 }
 
 func bundle(doc libopenapi.Document) (bytes []byte, err error) {
-	docv3, errs := doc.BuildV3Model()
-	if len(errs) > 0 {
-		return nil, fmt.Errorf("fail to re-build openapi spec: %w", errors.Join(errs...))
+	docv3, err := doc.BuildV3Model()
+	if err != nil {
+		return nil, fmt.Errorf("fail to re-build openapi spec: %w", err)
 	}
 
 	// create stub components and localize all references

@@ -2,7 +2,6 @@ package proxy
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -61,8 +60,8 @@ func (pe *ProxyExtension) loadDoc() (err error) {
 	if err != nil {
 		return fmt.Errorf("failed to create openapi document: %w", err)
 	}
-	docv3, errs := doc.BuildV3Model()
-	if err = errors.Join(errs...); err != nil {
+	docv3, err := doc.BuildV3Model()
+	if err != nil {
 		return fmt.Errorf("failed to create openapi v3 document: %w", err)
 	}
 

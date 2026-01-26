@@ -2,7 +2,6 @@ package util
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
@@ -13,7 +12,7 @@ import (
 	"github.com/pb33f/libopenapi/index"
 	"github.com/pb33f/libopenapi/orderedmap"
 	"github.com/pb33f/libopenapi/utils"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 type Components struct {
@@ -198,8 +197,8 @@ func (c Components) replaceRootNodes(docv3 *libopenapi.DocumentModel[v3.Document
 }
 
 func (c Components) RenderAndReloadWith(doc libopenapi.Document) (b []byte, ndoc libopenapi.Document, docv3 *libopenapi.DocumentModel[v3.Document], err error) {
-	docv3, errs := doc.BuildV3Model()
-	if err := errors.Join(errs...); err != nil {
+	docv3, err = doc.BuildV3Model()
+	if err != nil {
 		return nil, nil, nil, fmt.Errorf("fail to build v3 model: %w", err)
 	}
 	b, err = c.RenderWith(docv3)
@@ -211,8 +210,8 @@ func (c Components) RenderAndReloadWith(doc libopenapi.Document) (b []byte, ndoc
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("fail to parse new doc: %w", err)
 	}
-	docv3, errs = ndoc.BuildV3Model()
-	if err := errors.Join(errs...); err != nil {
+	docv3, err = ndoc.BuildV3Model()
+	if err != nil {
 		return nil, nil, nil, fmt.Errorf("fail to build v3 model from new doc: %w", err)
 	}
 

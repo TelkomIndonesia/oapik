@@ -26,8 +26,8 @@ func TestParse(t *testing.T) {
 	})
 	require.NoError(t, err, "should not return error")
 
-	v3, errs := doc.BuildV3Model()
-	require.Len(t, errs, 0, "should not return errors")
+	v3, err := doc.BuildV3Model()
+	require.NoError(t, err, "should not return errors")
 
 	path, ok := v3.Model.Paths.PathItems.Get("/profiles/{profile-id}")
 	require.True(t, ok, "path should be present")

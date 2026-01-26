@@ -2,7 +2,6 @@ package proxy
 
 import (
 	"context"
-	"errors"
 	"os"
 	"testing"
 
@@ -18,6 +17,6 @@ func TestCompile(t *testing.T) {
 	require.NoError(t, err)
 	doc, err := libopenapi.NewDocument(bytes)
 	require.NoError(t, err)
-	_, errs := doc.BuildV3Model()
-	require.NoError(t, errors.Join(errs...))
+	_, err = doc.BuildV3Model()
+	require.NoError(t, err)
 }

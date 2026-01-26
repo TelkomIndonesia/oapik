@@ -1,11 +1,9 @@
 package proxy
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"path"
-	"regexp"
 	"strings"
 
 	"github.com/pb33f/libopenapi"
@@ -35,8 +33,8 @@ func (p *Proxy) buildOpenapiDocument() (err error) {
 		return fmt.Errorf("fail to build openapi doc: %w", err)
 	}
 
-	_, errs := doc.BuildV3Model()
-	if err = errors.Join(errs...); err != nil {
+	_, err = doc.BuildV3Model()
+	if err != nil {
 		return fmt.Errorf("fail to build v3 openapi doc: %w", err)
 	}
 
@@ -61,12 +59,9 @@ func (p *Proxy) GetOpenAPIV3Doc() (docv3 *libopenapi.DocumentModel[v3.Document],
 		return
 	}
 
-	docv3, errs := doc.BuildV3Model()
-	err = errors.Join(errs...)
+	docv3, err = doc.BuildV3Model()
 	return
 }
-
-var nonAlphaNum = regexp.MustCompile("[^a-zA-Z0-9]")
 
 func (p Proxy) GetName() string {
 	name := p.Name
