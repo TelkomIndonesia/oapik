@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/pb33f/libopenapi"
+	"github.com/pb33f/libopenapi/datamodel/high/base"
 	v3 "github.com/pb33f/libopenapi/datamodel/high/v3"
 	"github.com/pb33f/libopenapi/datamodel/low"
 	v3low "github.com/pb33f/libopenapi/datamodel/low/v3"
@@ -87,11 +88,55 @@ func (c Components) copyComponents(docv3 *libopenapi.DocumentModel[v3.Document],
 		}
 	}
 
+	if err = c.copySecuritySchemes(docv3, docv3.Model.Security, renamer); err != nil {
+		return err
+	}
+	if docv3.Model.Paths != nil {
+		for path := range orderedmap.Iterate(context.Background(), docv3.Model.Paths.PathItems) {
+			for operation := range orderedmap.Iterate(context.Background(), path.Value().GetOperations()) {
+				if err = c.copySecuritySchemes(docv3, operation.Value().Security, renamer); err != nil {
+					return err
+				}
+			}
+		}
+	}
+
 	if !localized {
 		return
 	}
 
 	return c.replaceRootNodes(docv3)
+}
+
+func (c Components) copySecuritySchemes(docv3 *libopenapi.DocumentModel[v3.Document], requirements []*base.SecurityRequirement, renamer func(string) string) error {
+	for _, requirement := range requirements {
+		if requirement == nil || requirement.Requirements == nil {
+			continue
+		}
+		for name := range requirement.Requirements.KeysFromOldest() {
+			ref := findSecurityScheme(docv3, name)
+			if ref == nil {
+				continue
+			}
+			name = ref.Name
+			if renamer != nil {
+				name = renamer(name)
+			}
+			c.SecuritySchemes.Set(name, ref.Node)
+		}
+	}
+	return nil
+}
+
+func findSecurityScheme(docv3 *libopenapi.DocumentModel[v3.Document], name string) *index.Reference {
+	definition := "#/components/securitySchemes/" + name
+	indexes := append(docv3.Index.GetRolodex().GetIndexes(), docv3.Index)
+	for _, idx := range indexes {
+		if ref := idx.GetAllSecuritySchemes()[definition]; ref != nil {
+			return ref
+		}
+	}
+	return nil
 }
 
 func (c Components) copyComponentNode(src *index.Reference, renamer func(string) string) (exist bool, err error) {

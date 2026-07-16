@@ -9,7 +9,7 @@ servers:
     - url: "https://profile:8443"
     - url: "https://localhost:8443"
 security:
-    - {}
+    - ApiKeyAuth: []
 paths:
     /tenants/{tenant-id}/profiles:
         parameters:
@@ -52,7 +52,7 @@ paths:
             - $ref: '#/components/parameters/ProfileID'
         get:
             security:
-                - {}
+                - ApiKeyAuth: []
             summary: "get profile"
             operationId: "GetProfile"
             responses:
@@ -220,3 +220,8 @@ components:
         TraceID:
             schema:
                 $ref: '#/components/schemas/TheZeroableString'
+    securitySchemes:
+        ApiKeyAuth:
+            type: apiKey
+            in: header
+            name: X-API-Key

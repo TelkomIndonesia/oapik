@@ -9,7 +9,7 @@ servers:
   - url: "https://profile:8443"
   - url: "https://localhost:8443"
 security:
-  - {}
+  - ApiKeyAuth: []
 paths:
   /tenants/{tenant-id}/profiles:
     $ref: paths/profiles.yml
