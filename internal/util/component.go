@@ -3,6 +3,7 @@ package util
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/pb33f/libopenapi"
@@ -266,7 +267,6 @@ func (c Components) RenderWith(docv3 *libopenapi.DocumentModel[v3.Document]) ([]
 		return nil, fmt.Errorf("fail to marshal modified doc to yaml :%w", err)
 	}
 	root := y.(*yaml.Node)
-
 	_, rootComp := utils.FindKeyNode(v3low.ComponentsLabel, root.Content)
 	if rootComp == nil {
 		root.Content = append(root.Content, comp.Content[0].Content...)
@@ -274,7 +274,30 @@ func (c Components) RenderWith(docv3 *libopenapi.DocumentModel[v3.Document]) ([]
 		rootComp.Content = comp.Content[0].Content[1].Content
 	}
 
+	sortYAMLMaps(root)
 	return yaml.Marshal(root)
+}
+
+func sortYAMLMaps(node *yaml.Node) {
+	if node == nil {
+		return
+	}
+	if node.Kind == yaml.MappingNode {
+		pairs := make([][2]*yaml.Node, 0, len(node.Content)/2)
+		for i := 0; i+1 < len(node.Content); i += 2 {
+			pairs = append(pairs, [2]*yaml.Node{node.Content[i], node.Content[i+1]})
+		}
+		sort.SliceStable(pairs, func(i, j int) bool {
+			return pairs[i][0].Value < pairs[j][0].Value
+		})
+		node.Content = node.Content[:0]
+		for _, pair := range pairs {
+			node.Content = append(node.Content, pair[0], pair[1])
+		}
+	}
+	for _, child := range node.Content {
+		sortYAMLMaps(child)
+	}
 }
 
 func (c Components) toYamlNode() (n *yaml.Node, err error) {
